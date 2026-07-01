@@ -1,3 +1,4 @@
+vim.g.VM_quit_after_leaving_insert_mode = 1
 -- disable netrw at the very start of your init.lua
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
@@ -8,96 +9,10 @@ vim.opt.tabstop = 4 -- A TAB character looks like 4 spaces
 vim.o.expandtab = true -- Pressing the TAB key will insert spaces instead of a TAB character
 vim.o.softtabstop = 4 -- Number of spaces inserted instead of a TAB character
 vim.o.shiftwidth = 4 -- Number of spaces inserted when indenting
---[[
-=====================================================================
-==================== READ THIS BEFORE CONTINUING ====================
-=====================================================================
-========                                    .-----.          ========
-========         .----------------------.   | === |          ========
-========         |.-""""""""""""""""""-.|   |-----|          ========
-========         ||                    ||   | === |          ========
-========         ||   KICKSTART.NVIM   ||   |-----|          ========
-========         ||                    ||   | === |          ========
-========         ||                    ||   |-----|          ========
-========         ||:Tutor              ||   |:::::|          ========
-========         |'-..................-'|   |____o|          ========
-========         `"")----------------(""`   ___________      ========
-========        /::::::::::|  |::::::::::\  \ no mouse \     ========
-========       /:::========|  |==hjkl==:::\  \ required \    ========
-========      '""""""""""""'  '""""""""""""'  '""""""""""'   ========
-========                                                     ========
-=====================================================================
-=====================================================================
-
-What is Kickstart?
-
-Kickstart.nvim is *not* a distribution.
-
-Kickstart.nvim is a starting point for your own configuration.
-  The goal is that you can read every line of code, top-to-bottom, understand
-  what your configuration is doing, and modify it to suit your needs.
-
-  Once you've done that, you can start exploring, configuring and tinkering to
-  make Neovim your own! That might mean leaving Kickstart just the way it is for a while
-  or immediately breaking it into modular pieces. It's up to you!
-
-  If you don't know anything about Lua, I recommend taking some time to read through
-  a guide. One possible example which will only take 10-15 minutes:
-    - https://learnxinyminutes.com/docs/lua/
-
-  After understanding a bit more about Lua, you can use `:help lua-guide` as a
-  reference for how Neovim integrates Lua.
-  - :help lua-guide
-  - (or HTML version): https://neovim.io/doc/user/lua-guide.html
-
-Kickstart Guide:
-
-TODO: The very first thing you should do is to run the command `:Tutor` in Neovim.
-
-  If you don't know what this means, type the following:
-    - <escape key>
-    - :
-    - Tutor
-    - <enter key>
-
-  (If you already know the Neovim basics, you can skip this step.)
-
-Once you've completed that, you can continue working through **AND READING** the rest
-of the kickstart init.lua.
-
-Next, run AND READ `:help`.
-  This will open up a help window with some basic information
-  about reading, navigating and searching the builtin help documentation.
-
-  This should be the first place you go to look when you're stuck or confused
-  with something. It's one of my favorite Neovim features.
-
-  MOST IMPORTANTLY, we provide a keymap "<space>sh" to [s]earch the [h]elp documentation,
-  which is very useful when you're not exactly sure of what you're looking for.
-
-I have left several `:help X` comments throughout the init.lua
-  These are hints about where to find more information about the relevant settings,
-  plugins or Neovim features used in Kickstart.
-
- NOTE: Look for lines like this
-
-  Throughout the file. These are for you, the reader, to help you understand what is happening.
-  Feel free to delete them once you know what you're doing, but they should serve as a guide
-  for when you are first encountering a few different constructs in your Neovim config.
-
-If you experience any errors while trying to install kickstart, run `:checkhealth` for more info.
-
-I hope you enjoy your Neovim journey,
-- TJ
-
-P.S. You can delete this when you're done too. It's your config now! :)
---]]
-
--- Set <space> as the leader key
--- See `:help mapleader`
---  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
+vim.g.c_syntax_for_h = 1
+vim.opt.swapfile = false
 
 -- Set to true if you have a Nerd Font installed
 vim.g.have_nerd_font = true
@@ -236,6 +151,20 @@ vim.opt.rtp:prepend(lazypath)
 -- NOTE: Here is where you install your plugins.
 require('lazy').setup({
   {
+    'stevearc/oil.nvim',
+    opts = {
+      skip_confirm_for_simple_edits = true,
+      watch_for_changes = true,
+      view_options = {
+        show_hidden = true,
+      },
+      float = {
+        padding = 1,
+      },
+    },
+  },
+  {
+
     'folke/trouble.nvim',
     dependencies = { 'nvim-tree/nvim-web-devicons' },
     opts = {},
@@ -275,28 +204,7 @@ require('lazy').setup({
       }
     end,
   },
-  {
-    'nvim-tree/nvim-tree.lua',
-    opts = {
-      sort = {
-        sorter = 'case_sensitive',
-      },
-      view = {
-        width = 30,
-      },
-      renderer = {
-        group_empty = true,
-      },
-      filters = {
-        dotfiles = true,
-      },
-    },
-  },
-  { 'nvim-treesitter/nvim-treesitter-context', opts = {
-    mode = 'topline',
-    max_lines = 9,
-  } },
-  'mg979/vim-visual-multi',
+  { 'mg979/vim-visual-multi' },
   -- Here is a more advanced example where we pass configuration
   -- options to `gitsigns.nvim`. This is equivalent to the following Lua:
   --    require('gitsigns').setup({ ... })
@@ -453,7 +361,9 @@ require('lazy').setup({
 
       vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
       vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-      vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
+      vim.keymap.set('n', '<leader>sf', function()
+        builtin.find_files { hidden = true, no_ignore = false }
+      end, { desc = '[S]earch [F]iles' })
       vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
       vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
       vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
@@ -568,7 +478,7 @@ require('lazy').setup({
 
           -- Fuzzy find all the symbols in your current workspace.
           --  Similar to document symbols, except searches over your entire project.
-          map('<leader>ws', require('telescope.builtin').lsp_dynamic_workspace_symbols, '[W]orkspace [S]ymbols')
+          -- map('<leader>ws', require('telescope.builtin').lsp_dynamic_workspace_symbols, '[W]orkspace [S]ymbols')
 
           -- Rename the variable under your cursor.
           --  Most Language Servers support renaming across files, etc.
@@ -625,7 +535,6 @@ require('lazy').setup({
       local servers = {
         -- clangd = {},
         -- gopls = {},
-        pyright = {},
         -- rust_analyzer = {},
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
         --
@@ -699,8 +608,10 @@ require('lazy').setup({
       end,
       formatters_by_ft = {
         lua = { 'stylua' },
+        sql = { 'sqlfmt' },
         -- Conform can also run multiple formatters sequentially
         python = { 'black' },
+        rust = { 'rustfmt' },
         --
         -- You can use a sub-list to tell conform to run *until* a formatter
         -- is found.
@@ -712,6 +623,8 @@ require('lazy').setup({
         html = { 'prettier' },
         htmldjango = { 'prettier' },
         scss = { 'prettier' },
+        c = { 'clang-format -style=file' },
+        haskell = { 'ormolu' },
       },
 
       formatters = {
@@ -770,6 +683,7 @@ require('lazy').setup({
       luasnip.config.setup {}
 
       cmp.setup {
+        enabled = false,
         snippet = {
           expand = function(args)
             luasnip.lsp_expand(args.body)
@@ -829,24 +743,6 @@ require('lazy').setup({
           { name = 'path' },
         },
       }
-    end,
-  },
-
-  { -- You can easily change to a different colorscheme.
-    -- Change the name of the colorscheme plugin below, and then
-    -- change the command in the config to whatever the name of that colorscheme is.
-    --
-    -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-    'folke/tokyonight.nvim',
-    priority = 1000, -- Make sure to load this before all the other start plugins.
-    init = function()
-      -- Load the colorscheme here.
-      -- Like many other themes, this one has different styles, and you could load
-      -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-      vim.cmd.colorscheme 'tokyonight-night'
-
-      -- You can configure highlights by doing something like:
-      vim.cmd.hi 'Comment gui=none'
     end,
   },
 
@@ -929,6 +825,11 @@ require('lazy').setup({
       vim.g.vimtex_view_method = 'zathura'
     end,
   },
+  { 'chrisgrieser/nvim-various-textobjs', event = 'VeryLazy', opts = {
+    keymaps = {
+      useDefaults = true,
+    },
+  } },
   {
     'linux-cultist/venv-selector.nvim',
     dependencies = { 'neovim/nvim-lspconfig', 'nvim-telescope/telescope.nvim', 'mfussenegger/nvim-dap-python' },
@@ -1000,13 +901,18 @@ vim.api.nvim_create_user_command('Format', function(args)
 end, { range = true })
 
 vim.keymap.set('n', '<leader>fd', '<cmd>Format<CR>', { desc = '[F]ormat [D]ocument' })
-vim.keymap.set('n', '<leader>tt', '<cmd>NvimTreeToggle<CR>', { desc = '[T]oggle directory tree' })
+vim.keymap.set('n', '<leader>tt', '<cmd>Oil<CR>', { desc = '[T]oggle directory tree' })
+vim.keymap.set('n', '<leader>o', '<cmd>Oil<CR>', { desc = '[O]il directory view' })
 vim.keymap.set('n', '<F4>', function()
   if vim.bo.filetype == 'python' then
     vim.cmd 'w !python3'
   end
   if vim.bo.filetype == 'rust' then
     vim.cmd '!cargo run'
+  end
+  if vim.bo.filetype == 'c' then
+    vim.cmd 'w'
+    vim.cmd 'silent !make scenes'
   end
 end)
 
@@ -1024,6 +930,9 @@ vim.keymap.set('n', '<leader>lw', function()
 end)
 
 vim.keymap.set('n', '<C-ö>', '<cmd>!alacritty --working-directory . &<CR><CR>')
+
+vim.keymap.set('n', '<leader>dd', '<cmd>!ls | grep -E "\\.pdf$|\\.tar$|\\.png$|\\.jpg$|\\.tar.gz$" | dragon-drop -I -x &<CR><CR>')
+vim.keymap.set('n', '<leader>dc', '<cmd>!dragon-drop -x % &<CR><CR>')
 
 require('conform').setup {
   format_on_save = function(bufnr)
@@ -1089,10 +998,7 @@ vim.keymap.set({ 'n', 'v' }, '<Leader>dp', function()
   require('dap.ui.widgets').preview()
 end, { desc = 'Preview widget' })
 
-vim.keymap.set('n', '<Leader>dc', function()
-  require('dap').clear_breakpoints()
-end, { desc = '[C]lear breakpoints' })
-
+vim.keymap.set('n', '<Leader>h', '<Cmd>ClangdSwitchSourceHeader<CR>', { desc = '[H]eader file toggle' })
 vim.keymap.set('n', '<C-d>', '<C-d>zz')
 vim.keymap.set('n', '<C-u>', '<C-u>zz')
 vim.keymap.set('n', '<C-Enter>', ':w<CR>')
@@ -1102,15 +1008,33 @@ end)
 
 vim.keymap.set('n', '<F1>', '')
 
-vim.keymap.set('n', '<C-l>', '<C-PageDown>')
-vim.keymap.set('n', '<C-h>', '<C-PageUp>')
+vim.keymap.set('n', '<Tab>', '<C-PageDown>')
+vim.keymap.set('n', '<S-Tab>', '<C-PageUp>')
 
-vim.keymap.set('n', '<C-k>', '<C-w>5<')
-vim.keymap.set('n', '<C-j>', '<C-w>5>')
+vim.keymap.set('i', '<C-7>', '{}<Escape>i')
+vim.keymap.set('i', '<C-8>', '[')
+vim.keymap.set('i', '<C-9>', ']')
 
-vim.keymap.set('n', '<leader>wd', function()
-  vim.cmd 'Trouble diagnostics'
-end, { desc = '[W]orkspace [D]iagnostics' })
+vim.keymap.set('n', '<C-k>', '<C-w>5+')
+vim.keymap.set('n', '<C-j>', '<C-w>5-')
+vim.keymap.set('n', '<C-h>', '<C-w>10<')
+vim.keymap.set('n', '<C-l>', '<C-w>10>')
+
+vim.keymap.set('n', '<Leader>cd', function()
+  require('cmp').setup { enabled = false }
+end, { desc = '[C]ompletions [D]isable' })
+
+vim.keymap.set('n', '<Leader>ce', function()
+  require('cmp').setup { enabled = true }
+end, { desc = '[D]ompletions [E]nable' })
+
+vim.keymap.set('n', '<Leader>ee', function()
+  vim.diagnostic.enable()
+end, { desc = '[E]rrors [E]nable' })
+
+vim.keymap.set('n', '<Leader>ed', function()
+  vim.diagnostic.enable(false)
+end, { desc = '[E]rrors [D]isable' })
 
 vim.keymap.set('n', '<leader>mp', function()
   vim.cmd 'MarkdownPreview'
@@ -1119,3 +1043,12 @@ end, { desc = '[M]arkdown [P]review' })
 vim.fn.setreg('f', 'top: 0;\nleft: 0;\nright: 0;\nbottom: 0;')
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
+
+-- vim.cmd.highlight 'LineNrBelow guifg=White'
+vim.cmd [[highlight LineNrBelow guifg=#697799]]
+vim.cmd [[highlight LineNrAbove guifg=#697799]]
+vim.cmd [[highlight Comment guifg=#7d8bac]]
+
+vim.cmd.colorscheme 'tatus'
+
+require('lspconfig').gdscript.setup {}
